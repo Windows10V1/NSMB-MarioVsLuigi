@@ -2206,7 +2206,6 @@ namespace Quantum {
 
             bool dropStars = false;
 
-            var boomerangXHammer = mario->IsCrouching && marioPhysics->IsTouchingGround && state == PowerupState.HammerSuit && asset.Effect == ProjectileEffectType.Boomerang;
             var boomerangXBlueShell = asset.Effect == ProjectileEffectType.Boomerang && !asset.DoesntEffectBlueShell && (mario->IsInShell || mario->IsCrouchedInShell);
 
             // Mario is "damageable" when he's...
@@ -2221,7 +2220,6 @@ namespace Quantum {
                 && (mario->IsDamageable(f) || (mario->TryGetCurrentPowerTransition(f, out _) && state == PowerupState.MiniMushroom))
                 && !((mario->IsCrouchedInShell || mario->IsInShell) && asset.DoesntEffectBlueShell)
                 && mario->CheckTeamAttack(f, projectile->Owner, out dropStars)
-                && !boomerangXHammer
                 && !boomerangXBlueShell;
 
             if (damageable) {
@@ -2274,14 +2272,7 @@ namespace Quantum {
                 }
             }
 
-            if (damageable || asset.DestroyOnHit || ((mario->IsCrouchedInShell || mario->IsInShell) && asset.DoesntEffectBlueShell) || boomerangXHammer || boomerangXBlueShell) {
-                if (boomerangXHammer) {
-                    // Projectile asset's "Bounce" effect
-                    projectile->Speed *=Constants._0_85;
-                    projectilePhysics->Gravity *= Constants._0_85;
-                    projectilePhysics->Velocity.Y = projectile->Speed;
-                }
-
+            if (damageable || asset.DestroyOnHit || ((mario->IsCrouchedInShell || mario->IsInShell) && asset.DoesntEffectBlueShell) || boomerangXBlueShell) {
                 if (boomerangXBlueShell) {
                     QuantumUtils.UnwrapWorldLocations(f,
                         marioTransform->Position, projectileTransform->Position,
