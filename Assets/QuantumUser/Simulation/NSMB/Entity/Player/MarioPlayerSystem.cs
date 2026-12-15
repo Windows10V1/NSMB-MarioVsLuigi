@@ -958,7 +958,7 @@ namespace Quantum {
                     mario->IsGroundpounding = false;
                 } else if (inputs.Up.IsDown && mario->GroundpoundStartFrames == 0) {
                     // Cancel from hitting "up"
-                    mario->GroundpoundCooldownFrames = 12;
+                    mario->GroundpoundCooldownFrames = 9;
                     mario->IsGroundpounding = false;
                     mario->IsGroundpoundActive = false;
                 }
