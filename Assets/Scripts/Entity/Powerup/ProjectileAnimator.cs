@@ -39,7 +39,7 @@ namespace NSMB.Entities.CoinItems {
         private CharacterSpecificPalette skin;
         private LoopingSoundPlayer loopingSound;
         private EntityRef owner;
-        private bool ownerIsHammerSuit;
+        private bool isHammerSuitProjectile;
         private MaterialPropertyBlock materialBlock;
         private readonly List<Renderer> renderers = new();
         private readonly Dictionary<Material, Material> clonedMaterials = new();
@@ -83,6 +83,9 @@ namespace NSMB.Entities.CoinItems {
             var projectile = f.Unsafe.GetPointer<Projectile>(EntityRef);
 
             owner = projectile->Owner;
+            var hammerSuit = QuantumUtils.FindPowerupAsset(f, PowerupState.HammerSuit);
+            isHammerSuitProjectile = hammerSuit != null && projectile->Asset == hammerSuit.ProjectileAsset;
+
             ResolveOwnerPalette(f);
             ApplyTextureReplacements();
             ApplyPaletteColors();
@@ -189,7 +192,11 @@ namespace NSMB.Entities.CoinItems {
             }
             materialBlock ??= new();
             materialBlock.SetColor(OverallsColor, skin?.OverallsColor.AsColor ?? Color.clear);
-            materialBlock.SetColor(ShirtColor, skin?.ShirtColor.AsColor ?? Color.clear);
+            Color shirtColor = skin?.ShirtColor.AsColor ?? Color.clear;
+            if (isHammerSuitProjectile) {
+                shirtColor = Utils.ShiftHue(shirtColor, MarioPlayerAnimator.HammerSuitShirtHueShift);
+            }
+            materialBlock.SetColor(ShirtColor, shirtColor);
             materialBlock.SetFloat(CapUsesOverallsColor, (skin?.HatUsesOverallsColor ?? false) ? 1 : 0);
             foreach (Renderer r in renderers) {
                 if (r) {

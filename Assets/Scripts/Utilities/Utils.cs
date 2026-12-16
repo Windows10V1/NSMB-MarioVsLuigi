@@ -269,6 +269,13 @@ namespace NSMB.Utilities {
             }
         }
 
+        public static Color ShiftHue(Color color, float degrees) {
+            Color.RGBToHSV(color, out float hue, out float saturation, out float value);
+            Color result = Color.HSVToRGB(Mathf.Repeat(hue + (degrees / 360f), 1f), saturation, value);
+            result.a = color.a;
+            return result;
+        }
+
         public static Color GetTeamColor(Frame f, int team, float s = 1, float v = 1) {
             var teams = f.Context.GetAllAssets<TeamAsset>();
             if (team < 0 || team >= teams.Count) {

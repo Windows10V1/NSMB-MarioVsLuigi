@@ -34,6 +34,8 @@ namespace NSMB.Entities.Player {
         private static readonly int ParamEyeState = Shader.PropertyToID("_EyeState");
         private static readonly int ParamModelScale = Shader.PropertyToID("ModelScale");
         private static readonly int ParamMultiplyColor = Shader.PropertyToID("_MultiplyColor");
+        public const float HammerSuitShirtHueShift = 50f; // degrees
+
         private static readonly int ParamOverallsColor = Shader.PropertyToID("_OverallsColor");
         private static readonly int ParamShirtColor = Shader.PropertyToID("_ShirtColor");
         private static readonly int ParamCapUsesOverallsColor = Shader.PropertyToID("_CapUsesOverallsColor");
@@ -587,7 +589,11 @@ namespace NSMB.Entities.Player {
             materialBlock.SetFloat(ParamEyeState, (int) (mario->IsDead || mario->IsInKnockback ? Enums.PlayerEyeState.Death : eyeState));
             materialBlock.SetFloat(ParamModelScale, modelRoot.transform.lossyScale.x * (mario->CurrentPowerupState >= PowerupState.Mushroom ? 1f : 0.5f));
             materialBlock.SetColor(ParamOverallsColor, skin?.OverallsColor.AsColor ?? Color.clear);
-            materialBlock.SetColor(ParamShirtColor, skin?.ShirtColor.AsColor ?? Color.clear);
+            Color shirtColor = skin?.ShirtColor.AsColor ?? Color.clear;
+            if (DisplayPowerupState(mario, f) == PowerupState.HammerSuit) {
+                shirtColor = Utils.ShiftHue(shirtColor, HammerSuitShirtHueShift);
+            }
+            materialBlock.SetColor(ParamShirtColor, shirtColor);
             materialBlock.SetFloat(ParamCapUsesOverallsColor, (skin?.HatUsesOverallsColor ?? false) ? 1 : 0);
 
             Vector3 giantMultiply = Vector3.one;
