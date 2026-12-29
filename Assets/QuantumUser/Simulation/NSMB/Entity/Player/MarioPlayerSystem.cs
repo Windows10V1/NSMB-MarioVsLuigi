@@ -2721,6 +2721,7 @@ namespace Quantum {
         private static void MarioMarioStomp(Frame f, EntityRef attacker, EntityRef defender, bool fromRight, bool dropStars, FPVector2 avgPosition) {
             var attackerMario = f.Unsafe.GetPointer<MarioPlayer>(attacker);
             var defenderMario = f.Unsafe.GetPointer<MarioPlayer>(defender);
+            var attackerPhysicsObject = f.Unsafe.GetPointer<PhysicsObject>(attacker);
             var defenderPhysicsObject = f.Unsafe.GetPointer<PhysicsObject>(defender);
 
             // Hit them from above
@@ -2759,18 +2760,24 @@ namespace Quantum {
                 if (didKnockback) {
                     f.Events.PlayKnockbackEffect(defender, attacker, strength, avgPosition, didKnockback);
                 }
-            } else if (defenderMario->CurrentPowerupState == PowerupState.HammerSuit && defenderPhysicsObject->IsTouchingGround && defenderMario->IsCrouching && !groundpounded) {
-                // Bounce
-                var attackerPhysicsObject = f.Unsafe.GetPointer<PhysicsObject>(attacker);
-                if (FPMath.Abs(attackerPhysicsObject->Velocity.X) < 2) {
+            } else if (defenderMario->CurrentPowerupState == PowerupState.HammerSuit && defenderPhysicsObject->IsTouchingGround && defenderMario->IsCrouching) {
+                if (groundpounded && (!attackerMario->IsDrilling || !attackerMario->IsPropellerFlying)) {
+                    // Kick attacker away, drills still damage
+                    var physicsInfo = f.FindAsset(attackerMario->PhysicsAsset);
+                    attackerMario->IsGroundpounding = false;
+                    attackerPhysicsObject->Velocity.X = physicsInfo.WalkMaxVelocity[physicsInfo.RunSpeedStage] * (fromRight ? -1 : 1);
+                } else {
+                    // Small Bounce
+                    if (FPMath.Abs(attackerPhysicsObject->Velocity.X) < 2) {
                     attackerPhysicsObject->Velocity.X = fromRight ? -2 : 2;
+                    }
+                    attackerPhysicsObject->Velocity.Y = 4;
+                    if (attackerMario->IsInKnockback) {
+                        // Prevents softlocks
+                        attackerMario->ResetKnockback(f, attacker);
+                    }
                 }
-                attackerPhysicsObject->Velocity.Y = 4;
                 attackerMario->DoEntityBounce = false;
-                if (attackerMario->IsInKnockback) {
-                    // Prevents softlocks
-                    attackerMario->ResetKnockback(f, attacker);
-                }
                 f.Events.EnemyKicked(defender, false);
             } else {
                 // Normal knockbacks
