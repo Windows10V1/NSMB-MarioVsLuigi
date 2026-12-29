@@ -17,20 +17,20 @@ MonoBehaviour:
     ChecksumCrossPlatformDeterminism: 0
     LockstepSimulation: 0
     InputDeltaCompression: 1
-    UpdateFPS: 60
-    ChecksumInterval: 0
-    RollbackWindow: 60
-    InputHardTolerance: 10
-    InputRedundancy: 1
+    UpdateFPS: 64
+    ChecksumInterval: 64
+    RollbackWindow: 64
+    InputHardTolerance: 6
+    InputRedundancy: 3
     InputRepeatMaxDistance: 10
-    SessionStartTimeout: 0
+    SessionStartTimeout: 1
     TimeCorrectionRate: 4
     MinTimeCorrectionFrames: 1
     MinOffsetCorrectionDiff: 1
     TimeScaleMin: 100
     TimeScalePingMin: 100
     TimeScalePingMax: 300
-    InputDelayMin: 1
-    InputDelayMax: 15
-    InputDelayPingStart: 150
+    InputDelayMin: 2
+    InputDelayMax: 64
+    InputDelayPingStart: 100
     InputFixedSize: 0
