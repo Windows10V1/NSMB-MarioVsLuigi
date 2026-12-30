@@ -95,6 +95,11 @@ namespace Quantum {
             HandleKnockback(f, ref filter);
 
             if (mario->IsInKnockback) {
+                // Allow changing facing direction while in knockback.
+                ref var knockbackInputs = ref filter.Inputs;
+                if (knockbackInputs.Left.IsDown ^ knockbackInputs.Right.IsDown) {
+                    mario->FacingRight = knockbackInputs.Right.IsDown;
+                }
                 // No inputs allowed in knockback.
                 filter.Inputs = default;
             }
@@ -827,7 +832,6 @@ namespace Quantum {
             var physicsObject = filter.PhysicsObject;
 
             if (mario->IsInKnockback) {
-                mario->FacingRight = mario->KnockbackWasOriginallyFacingRight;
                 return;
             }
 
@@ -1138,6 +1142,8 @@ namespace Quantum {
             var physicsObject = filter.PhysicsObject;
 
             if (mario->IsInKnockback) {
+                // Infinite knockback for testing.
+                return;
                 if (mario->KnockbackGetupFrames == 0) {
                     // Normal knockback
                     bool swimming = physicsObject->IsUnderwater;
