@@ -213,7 +213,7 @@ namespace Quantum {
             var transform = f.Unsafe.GetPointer<Transform2D>(marioEntity);
 
             bool fastStars = amount > 2 && starChasersData->Stars > 2;
-            int starDirection = mario->FacingRight ? 1 : 2;
+            int starDirection = mario->FacingRight ? (fastStars ? 0 : 1) : 2;
 
             if (!mario->IsValid(f)) {
                 fastStars = true;
